@@ -423,6 +423,13 @@
       box-shadow: 0 0 0 3px rgba(153, 83, 255, 0.14);
     }
 
+    .proxy-search-form {
+      width: min(640px, 100%);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem;
+    }
+
     .game-count {
       flex: 0 0 auto;
       color: rgba(235, 232, 255, 0.52);
@@ -894,6 +901,10 @@
         flex-direction: column;
       }
 
+      .proxy-search-form {
+        grid-template-columns: 1fr;
+      }
+
       .game-count {
         text-align: right;
       }
@@ -920,6 +931,9 @@
         </button>
         <button class="side-tab" id="tab-chat" type="button" role="tab" aria-selected="false" aria-controls="panel-chat" data-tab="chat" tabindex="-1">
           <span class="tab-icon" aria-hidden="true">☏</span>Chat
+        </button>
+        <button class="side-tab" id="tab-proxy" type="button" role="tab" aria-selected="false" aria-controls="panel-proxy" data-tab="proxy" tabindex="-1">
+          <span class="tab-icon" aria-hidden="true">⌕</span>Proxy
         </button>
       </nav>
       <div class="sidebar-footer"><span class="status-dot" aria-hidden="true"></span>Across the stars</div>
@@ -972,13 +986,6 @@
           <h2 class="section-heading">Games</h2>
           <p class="section-intro">Search the collection and play games right here.</p>
         </header>
-        <nav class="site-grid" aria-label="Other tools">
-          <a class="site-card" href="https://duckduckgo.com/" target="_blank" rel="noopener noreferrer">
-            <span class="card-topline"><span class="card-icon" aria-hidden="true">⌕</span><span class="card-category">Search</span></span>
-            <span class="card-bottom"><h2>Proxy</h2><p>Search with DuckDuckGo.</p></span>
-            <span class="card-arrow" aria-hidden="true">↗</span>
-          </a>
-        </nav>
         <div id="game-browser">
           <p class="catalog-note" id="catalog-note" role="status">The game catalog is loading.</p>
           <div class="game-tools">
@@ -1065,6 +1072,20 @@
             <p class="form-status chat-status" id="chat-status" role="status" aria-live="polite"></p>
           </section>
         </div>
+      </section>
+
+      <section class="tab-panel" id="panel-proxy" role="tabpanel" aria-labelledby="tab-proxy" hidden>
+        <header>
+          <p class="eyebrow">Search the web</p>
+          <h2 class="section-heading">Proxy</h2>
+          <p class="section-intro">Search directly with DuckDuckGo.</p>
+        </header>
+        <form class="proxy-search-form" action="https://duckduckgo.com/" method="get" target="_blank" rel="noopener noreferrer">
+          <label class="field-label" for="proxy-search">Search DuckDuckGo
+            <input class="game-search" id="proxy-search" name="q" type="search" placeholder="What are you looking for?" autocomplete="off" required>
+          </label>
+          <button class="primary-button" type="submit">Search ↗</button>
+        </form>
       </section>
 
       <footer class="footer">Six destinations. One small universe.</footer>
