@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09051f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%22.9em%22 font-size=%2260%22>✦</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet">
+  <title>Mears Sites</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow-x: hidden;
+      color: #f8f7ff;
+      background:
+        radial-gradient(circle at 72% 28%, rgba(153, 83, 255, 0.24), transparent 24rem),
+        radial-gradient(circle at 16% 78%, rgba(54, 183, 255, 0.16), transparent 28rem),
+        linear-gradient(145deg, #050316 0%, #10072f 46%, #050617 100%);
+    }
+
+    .galaxy {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .galaxy::before,
+    .galaxy::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(18px);
+      transform: rotate(-18deg);
+      opacity: 0.72;
+    }
+
+    .galaxy::before {
+      width: 76rem;
+      height: 24rem;
+      left: -25rem;
+      top: 22%;
+      background:
+        radial-gradient(ellipse at center,
+          rgba(255, 184, 237, 0.48) 0,
+          rgba(205, 112, 255, 0.32) 24%,
+          rgba(94, 102, 255, 0.18) 43%,
+          transparent 70%);
+    }
+
+    .galaxy::after {
+      width: 62rem;
+      height: 18rem;
+      right: -31rem;
+      bottom: 8%;
+      background:
+        radial-gradient(ellipse at center,
+          rgba(86, 229, 255, 0.34) 0,
+          rgba(74, 123, 255, 0.22) 32%,
+          rgba(148, 74, 255, 0.12) 48%,
+          transparent 72%);
+    }
+
+    #stars {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .app-layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1rem;
+      border-right: 1px solid rgba(226, 218, 255, 0.1);
+      background: rgba(8, 5, 28, 0.7);
+      backdrop-filter: blur(18px);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 0 2.5rem 0.5rem;
+      color: #f8f7ff;
+      font-size: 0.76rem;
+      font-weight: 850;
+      letter-spacing: 0.16em;
+      line-height: 1.3;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 2.4rem;
+      height: 2.4rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(195, 154, 255, 0.32);
+      border-radius: 0.8rem;
+      color: #d7bcff;
+      font-size: 1.2rem;
+      background: rgba(153, 83, 255, 0.12);
+      box-shadow: 0 0 22px rgba(153, 83, 255, 0.12);
+    }
+
+    .tab-nav {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .side-tab {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.8rem;
+      color: rgba(235, 232, 255, 0.62);
+      font: inherit;
+      font-size: 0.92rem;
+      text-align: left;
+      background: transparent;
+      cursor: pointer;
+      transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+
+    .side-tab:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .side-tab[aria-selected="true"] {
+      border-color: rgba(195, 154, 255, 0.2);
+      color: #fff;
+      background: linear-gradient(90deg, rgba(153, 83, 255, 0.2), rgba(153, 83, 255, 0.07));
+      box-shadow: inset 2px 0 #c39aff;
+    }
+
+    .tab-icon {
+      width: 1.2rem;
+      color: #c7b8ff;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin: auto 0.75rem 0.5rem;
+      color: rgba(235, 232, 255, 0.44);
+      font-size: 0.73rem;
+    }
+
+    .status-dot {
+      width: 0.42rem;
+      height: 0.42rem;
+      border-radius: 50%;
+      background: #75e8b3;
+      box-shadow: 0 0 10px rgba(117, 232, 179, 0.7);
+    }
+
+    .shell {
+      width: min(1120px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: clamp(4rem, 10vh, 7rem) 2rem 2rem;
+    }
+
+    .tab-panel[hidden],
+    [hidden] {
+      display: none !important;
+    }
+
+    .hero {
+      width: min(760px, 100%);
+      margin: 0 auto 3.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 1rem;
+      color: #c7b8ff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Black Ops One", Impact, fantasy;
+      font-size: clamp(3.5rem, 11vw, 7.5rem);
+      line-height: 0.88;
+      letter-spacing: -0.07em;
+      text-shadow: 0 0 48px rgba(187, 160, 255, 0.24);
+    }
+
+    .subtitle {
+      max-width: 34rem;
+      margin: 1.5rem auto 0;
+      color: rgba(235, 232, 255, 0.72);
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      line-height: 1.7;
+    }
+
+    .site-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .site-card {
+      --accent: #c39aff;
+      position: relative;
+      grid-column: span 1;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      padding: 1.35rem;
+      overflow: hidden;
+      border: 1px solid rgba(226, 218, 255, 0.13);
+      border-radius: 1.2rem;
+      color: inherit;
+      text-decoration: none;
+      background:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(12px);
+      transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .site-card:nth-child(2) {
+      --accent: #70dcff;
+    }
+
+    .site-card:nth-child(3) {
+      --accent: #ffcf8a;
+    }
+
+    .site-card:nth-child(4) {
+      --accent: #91f0ca;
+    }
+
+    .site-card:nth-child(5) {
+      --accent: #ff9fca;
+    }
+
+    .site-card:nth-child(6) {
+      --accent: #ffa47c;
+    }
+
+    .site-card::after {
+      content: "";
+      position: absolute;
+      width: 8rem;
+      height: 8rem;
+      right: -3rem;
+      bottom: -4rem;
+      border-radius: 50%;
+      background: var(--accent);
+      filter: blur(50px);
+      opacity: 0.12;
+      transition: opacity 180ms ease;
+    }
+
+    .site-card:hover {
+      transform: translateY(-5px);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    .site-card:hover::after {
+      opacity: 0.25;
+    }
+
+    .site-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .card-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: auto;
+    }
+
+    .card-icon {
+      width: 2.75rem;
+      height: 2.75rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      border-radius: 0.9rem;
+      color: var(--accent);
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+
+    .card-category {
+      color: rgba(235, 232, 255, 0.5);
+      font-size: 0.65rem;
+      font-weight: 750;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .card-bottom {
+      position: relative;
+      z-index: 1;
+      margin-top: 2rem;
+    }
+
+    .card-bottom h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.035em;
+    }
+
+    .card-bottom p {
+      margin: 0.4rem 0 0;
+      color: rgba(235, 232, 255, 0.62);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .card-arrow {
+      position: absolute;
+      z-index: 1;
+      right: 1.35rem;
+      bottom: 1.35rem;
+      color: var(--accent);
+      font-size: 1.1rem;
+      transition: transform 180ms ease;
+    }
+
+    .site-card:hover .card-arrow {
+      transform: translate(3px, -3px);
+    }
+
+    .footer {
+      padding: 2.5rem 0 0.5rem;
+      color: rgba(235, 232, 255, 0.38);
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .section-heading {
+      margin: 0 0 0.75rem;
+      font-family: "Black Ops One", Impact, fantasy;
+      font-size: clamp(2.2rem, 5vw, 3.7rem);
+      font-weight: 400;
+      letter-spacing: -0.035em;
+    }
+
+    .section-intro {
+      margin: 0 0 2rem;
+      color: rgba(235, 232, 255, 0.68);
+      line-height: 1.65;
+    }
+
+    .catalog-note {
+      grid-column: 1 / -1;
+      margin: 0 0 0.25rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(226, 218, 255, 0.1);
+      border-radius: 0.8rem;
+      color: rgba(235, 232, 255, 0.64);
+      font-size: 0.88rem;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .game-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 0 0 1rem;
+    }
+
+    .game-search {
+      width: min(440px, 100%);
+      padding: 0.8rem 1rem;
+      border: 1px solid rgba(226, 218, 255, 0.15);
+      border-radius: 0.75rem;
+      outline: none;
+      color: #fff;
+      font: inherit;
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .game-search:focus {
+      border-color: rgba(195, 154, 255, 0.72);
+      box-shadow: 0 0 0 3px rgba(153, 83, 255, 0.14);
+    }
+
+    .game-count {
+      flex: 0 0 auto;
+      color: rgba(235, 232, 255, 0.52);
+      font-size: 0.8rem;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+      gap: 0.75rem;
+    }
+
+    .game-tile {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.8rem;
+      border: 1px solid rgba(226, 218, 255, 0.11);
+      border-radius: 0.85rem;
+      color: #f8f7ff;
+      text-decoration: none;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025));
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .game-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(195, 154, 255, 0.42);
+      background: rgba(153, 83, 255, 0.1);
+    }
+
+    .game-number {
+      width: 2rem;
+      height: 2rem;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 0.65rem;
+      color: #d7bcff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(153, 83, 255, 0.15);
+    }
+
+    .game-title {
+      min-width: 0;
+      font-size: 0.87rem;
+      font-weight: 650;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .portal-links {
+      margin-top: 2rem;
+    }
+
+    .portal-links a {
+      color: #c7b8ff;
+    }
+
+    .chat-shell {
+      max-width: 760px;
+      overflow: hidden;
+      border: 1px solid rgba(226, 218, 255, 0.13);
+      border-radius: 1.2rem;
+      background: rgba(12, 9, 36, 0.68);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(14px);
+    }
+
+    .auth-view {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 5vw, 2.5rem);
+    }
+
+    .auth-view h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.45rem;
+      letter-spacing: -0.03em;
+    }
+
+    .auth-copy {
+      margin: 0 0 1.5rem;
+      color: rgba(235, 232, 255, 0.62);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      margin-bottom: 1.25rem;
+      padding: 0.25rem;
+      border-radius: 0.75rem;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .auth-mode {
+      padding: 0.65rem;
+      border: 0;
+      border-radius: 0.55rem;
+      color: rgba(235, 232, 255, 0.6);
+      font: inherit;
+      font-size: 0.85rem;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .auth-mode[aria-pressed="true"] {
+      color: #fff;
+      background: rgba(195, 154, 255, 0.18);
+    }
+
+    .auth-form,
+    .message-form {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .field-label {
+      display: grid;
+      gap: 0.4rem;
+      color: rgba(235, 232, 255, 0.76);
+      font-size: 0.78rem;
+      font-weight: 650;
+    }
+
+    .field-input,
+    .message-input {
+      width: 100%;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid rgba(226, 218, 255, 0.14);
+      border-radius: 0.7rem;
+      outline: none;
+      color: #fff;
+      font: inherit;
+      background: rgba(2, 1, 15, 0.4);
+    }
+
+    .field-input:focus,
+    .message-input:focus {
+      border-color: rgba(195, 154, 255, 0.72);
+      box-shadow: 0 0 0 3px rgba(153, 83, 255, 0.14);
+    }
+
+    .primary-button {
+      padding: 0.8rem 1rem;
+      border: 1px solid rgba(211, 183, 255, 0.3);
+      border-radius: 0.7rem;
+      color: #fff;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 750;
+      background: linear-gradient(110deg, #7643c6, #5744b8);
+      cursor: pointer;
+      transition: filter 160ms ease, transform 160ms ease;
+    }
+
+    .primary-button:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    .primary-button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+      transform: none;
+    }
+
+    .form-status {
+      min-height: 1.25rem;
+      margin: 0.8rem 0 0;
+      color: #d9c8ff;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .chat-room {
+      display: flex;
+      min-height: 530px;
+      flex-direction: column;
+    }
+
+    .chat-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid rgba(226, 218, 255, 0.1);
+    }
+
+    .chat-topbar h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .chat-topbar p {
+      margin: 0.2rem 0 0;
+      color: rgba(235, 232, 255, 0.5);
+      font-size: 0.75rem;
+    }
+
+    .text-button {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid rgba(226, 218, 255, 0.13);
+      border-radius: 0.6rem;
+      color: rgba(235, 232, 255, 0.78);
+      font: inherit;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+    }
+
+    .message-list {
+      min-height: 320px;
+      max-height: 52vh;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin: 0;
+      padding: 1.25rem;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    .message-item {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr);
+      gap: 0.7rem;
+    }
+
+    .message-avatar {
+      width: 2rem;
+      height: 2rem;
+      display: grid;
+      place-items: center;
+      border-radius: 0.65rem;
+      color: #e4d4ff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(153, 83, 255, 0.24);
+    }
+
+    .message-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+
+    .message-meta strong {
+      font-size: 0.84rem;
+    }
+
+    .message-meta time {
+      color: rgba(235, 232, 255, 0.42);
+      font-size: 0.68rem;
+    }
+
+    .message-body {
+      margin: 0.25rem 0 0;
+      color: rgba(245, 243, 255, 0.84);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .message-form {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      padding: 0 1.25rem 1.25rem;
+    }
+
+    .message-input {
+      min-height: 2.9rem;
+      max-height: 8rem;
+      resize: vertical;
+    }
+
+    .message-form .primary-button {
+      min-height: 2.9rem;
+    }
+
+    .chat-status {
+      margin: 0;
+      padding: 0 1.25rem 1rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-layout {
+        display: block;
+      }
+
+      .sidebar {
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.65rem 1rem;
+        border-right: 0;
+        border-bottom: 1px solid rgba(226, 218, 255, 0.1);
+      }
+
+      .sidebar-brand {
+        margin: 0;
+        font-size: 0.65rem;
+      }
+
+      .brand-mark {
+        width: 2rem;
+        height: 2rem;
+      }
+
+      .tab-nav {
+        display: flex;
+        gap: 0.15rem;
+      }
+
+      .side-tab {
+        gap: 0.4rem;
+        padding: 0.6rem;
+        font-size: 0.8rem;
+      }
+
+      .sidebar-footer {
+        display: none;
+      }
+
+      .shell {
+        padding: 3.5rem 1.25rem 1.5rem;
+      }
+
+      .hero {
+        margin-bottom: 2.5rem;
+      }
+
+      .site-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .site-card {
+        grid-column: span 1;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .sidebar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding: 0.65rem 0.8rem 0.75rem;
+      }
+
+      .tab-nav {
+        width: 100%;
+      }
+
+      .side-tab {
+        flex: 1;
+        justify-content: center;
+      }
+
+      .site-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .site-card {
+        min-height: 185px;
+        grid-column: span 1;
+      }
+
+      .chat-room {
+        min-height: 470px;
+      }
+
+      .message-form {
+        grid-template-columns: 1fr;
+      }
+
+      .message-form .primary-button {
+        width: 100%;
+      }
+
+      .game-tools {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .game-count {
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="galaxy" aria-hidden="true">
+    <canvas id="stars"></canvas>
+  </div>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="#home" data-tab-link="home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>MEARS<br>UNIVERSE</span>
+      </a>
+      <nav class="tab-nav" role="tablist" aria-label="Main navigation">
+        <button class="side-tab" id="tab-home" type="button" role="tab" aria-selected="true" aria-controls="panel-home" data-tab="home">
+          <span class="tab-icon" aria-hidden="true">⌂</span>Home
+        </button>
+        <button class="side-tab" id="tab-games" type="button" role="tab" aria-selected="false" aria-controls="panel-games" data-tab="games" tabindex="-1">
+          <span class="tab-icon" aria-hidden="true">▣</span>Games
+        </button>
+        <button class="side-tab" id="tab-chat" type="button" role="tab" aria-selected="false" aria-controls="panel-chat" data-tab="chat" tabindex="-1">
+          <span class="tab-icon" aria-hidden="true">☏</span>Chat
+        </button>
+      </nav>
+      <div class="sidebar-footer"><span class="status-dot" aria-hidden="true"></span>Across the stars</div>
+    </aside>
+
+    <main class="shell">
+      <section class="tab-panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+        <header class="hero" aria-labelledby="page-title">
+          <p class="eyebrow">Jake Is Chopped</p>
+          <h1 id="page-title">Mears Sites</h1>
+          <p class="subtitle">Where School gets bypassed by our One-of-a-Kind Games Hub</p>
+        </header>
+        <nav class="site-grid" aria-label="Explore Mears sites">
+          <a class="site-card" href="https://mears-middle.github.io/teach/">
+            <span class="card-topline"><span class="card-icon" aria-hidden="true">✦</span><span class="card-category">Learn</span></span>
+            <span class="card-bottom"><h2>Teach</h2><p>Tools and resources for learning.</p></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="site-card" href="https://mears-middle.github.io/canvas/">
+            <span class="card-topline"><span class="card-icon" aria-hidden="true">◉</span><span class="card-category">Create</span></span>
+            <span class="card-bottom"><h2>Canvas</h2><p>A space for ideas to take shape.</p></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="site-card" href="https://mears-middle.github.io/cleverportal/">
+            <span class="card-topline"><span class="card-icon" aria-hidden="true">⌘</span><span class="card-category">Discover</span></span>
+            <span class="card-bottom"><h2>Clever Portal</h2><p>Your launchpad for clever things.</p></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="site-card" href="https://xn--29j.app/">
+            <span class="card-topline"><span class="card-icon" aria-hidden="true">29</span><span class="card-category">Explore</span></span>
+            <span class="card-bottom"><h2>Kiwi</h2><p>A little corner of the web.</p></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="site-card" href="https://dont.put.bulls.in.minibarnsonline.com/">
+            <span class="card-topline"><span class="card-icon" aria-hidden="true">✧</span><span class="card-category">Unexpected</span></span>
+            <span class="card-bottom"><h2>DogeUB</h2><p>Something unexpected awaits.</p></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="site-card" href="https://learningvideos.club/">
+            <span class="card-topline"><span class="card-icon" aria-hidden="true">▶</span><span class="card-category">Watch</span></span>
+            <span class="card-bottom"><h2>Rosin</h2><p>Learning videos, ready to explore.</p></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </a>
+        </nav>
+      </section>
+
+      <section class="tab-panel" id="panel-games" role="tabpanel" aria-labelledby="tab-games" hidden>
+        <header>
+          <p class="eyebrow">Choose your next adventure</p>
+          <h2 class="section-heading">Games</h2>
+          <p class="section-intro">Search the GN-Math collection and open a game in its original portal.</p>
+        </header>
+        <p class="catalog-note" id="catalog-note" role="status">The GN-Math catalog is loading.</p>
+        <div class="game-tools">
+          <label class="field-label" for="game-search">Find a game
+            <input class="game-search" id="game-search" type="search" placeholder="Search game titles…" autocomplete="off">
+          </label>
+          <span class="game-count" id="game-count" aria-live="polite"></span>
+        </div>
+        <div class="game-grid" id="game-list" aria-live="polite"></div>
+        <p class="catalog-note" id="empty-games" hidden>No games match that search.</p>
+        <p class="section-intro portal-links">
+          <a href="https://gn-math.dev/" target="_blank" rel="noopener noreferrer">Open GN-Math ↗</a>
+        </p>
+      </section>
+
+      <section class="tab-panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+        <header>
+          <p class="eyebrow">The universe is better together</p>
+          <h2 class="section-heading">Chat</h2>
+          <p class="section-intro">Create an account or sign in to join the chat.</p>
+        </header>
+        <div class="chat-shell">
+          <div class="auth-view" id="auth-view">
+            <h3>Welcome to Chat</h3>
+            <p class="auth-copy">Make an account to join the conversation. You’ll need an email, a username, and a password.</p>
+            <div class="auth-switch" role="group" aria-label="Choose account action">
+              <button class="auth-mode" type="button" data-auth-mode="signup" aria-pressed="true">Create account</button>
+              <button class="auth-mode" type="button" data-auth-mode="login" aria-pressed="false">Log in</button>
+            </div>
+            <form class="auth-form" id="signup-form">
+              <label class="field-label">Username
+                <input class="field-input" name="username" autocomplete="username" minlength="2" maxlength="24" pattern="[A-Za-z0-9_]{2,24}" required>
+              </label>
+              <label class="field-label">Email
+                <input class="field-input" name="email" type="email" autocomplete="email" required>
+              </label>
+              <label class="field-label">Password
+                <input class="field-input" name="password" type="password" autocomplete="new-password" minlength="8" required>
+              </label>
+              <button class="primary-button" type="submit">Create account</button>
+            </form>
+            <form class="auth-form" id="login-form" hidden>
+              <label class="field-label">Email
+                <input class="field-input" name="email" type="email" autocomplete="email" required>
+              </label>
+              <label class="field-label">Password
+                <input class="field-input" name="password" type="password" autocomplete="current-password" required>
+              </label>
+              <button class="primary-button" type="submit">Log in</button>
+            </form>
+            <p class="form-status" id="auth-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <section class="chat-room" id="chat-room" aria-label="Chat room" hidden>
+            <header class="chat-topbar">
+              <div><h3>Chat</h3><p id="signed-in-as"></p></div>
+              <button class="text-button" id="signout-button" type="button">Sign out</button>
+            </header>
+            <ol class="message-list" id="message-list" aria-live="polite" aria-label="Chat messages"></ol>
+            <form class="message-form" id="message-form">
+              <label class="field-label" for="message-input">Message
+                <textarea class="message-input" id="message-input" name="message" maxlength="2000" placeholder="Say something kind..." required></textarea>
+              </label>
+              <button class="primary-button" type="submit">Send</button>
+            </form>
+            <p class="form-status chat-status" id="chat-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+
+      <footer class="footer">Six destinations. One small universe.</footer>
+    </main>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("stars");
+    const context = canvas.getContext("2d");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let stars = [];
+    let animationFrame;
+
+    function randomStar() {
+      const depth = Math.random();
+      return {
+        x: Math.random(),
+        y: Math.random(),
+        radius: 0.35 + depth * 1.25,
+        alpha: 0.25 + Math.random() * 0.75,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.002 + (1 - depth) * 0.008
+      };
+    }
+
+    function resize() {
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * pixelRatio);
+      canvas.height = Math.floor(window.innerHeight * pixelRatio);
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+      const targetCount = Math.min(320, Math.floor(window.innerWidth * window.innerHeight / 4800));
+      stars = Array.from({ length: targetCount }, randomStar);
+      draw(performance.now());
+    }
+
+    function draw(time) {
+      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (const star of stars) {
+        const twinkle = reduceMotion.matches
+          ? star.alpha
+          : star.alpha * (0.72 + Math.sin(time * star.speed + star.phase) * 0.28);
+        context.beginPath();
+        context.fillStyle = `rgba(237, 232, 255, ${twinkle})`;
+        context.arc(
+          star.x * window.innerWidth,
+          star.y * window.innerHeight,
+          star.radius,
+          0,
+          Math.PI * 2
+        );
+        context.fill();
+      }
+
+      if (!reduceMotion.matches) {
+        animationFrame = requestAnimationFrame(draw);
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      cancelAnimationFrame(animationFrame);
+      resize();
+    });
+
+    resize();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const tabButtons = [...document.querySelectorAll(".side-tab")];
+    const tabPanels = [...document.querySelectorAll(".tab-panel")];
+
+    function activateTab(tabName, moveFocus = false) {
+      for (const button of tabButtons) {
+        const selected = button.dataset.tab === tabName;
+        button.setAttribute("aria-selected", String(selected));
+        button.tabIndex = selected ? 0 : -1;
+      }
+
+      for (const panel of tabPanels) {
+        panel.hidden = panel.id !== `panel-${tabName}`;
+      }
+
+      if (moveFocus) {
+        document.querySelector(`[data-tab="${tabName}"]`)?.focus();
+      }
+    }
+
+    for (const button of tabButtons) {
+      button.addEventListener("click", () => activateTab(button.dataset.tab));
+      button.addEventListener("keydown", event => {
+        const currentIndex = tabButtons.indexOf(button);
+        let nextIndex = currentIndex;
+
+        if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+          nextIndex = (currentIndex + 1) % tabButtons.length;
+        } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+          nextIndex = (currentIndex - 1 + tabButtons.length) % tabButtons.length;
+        } else if (event.key === "Home") {
+          nextIndex = 0;
+        } else if (event.key === "End") {
+          nextIndex = tabButtons.length - 1;
+        } else {
+          return;
+        }
+
+        event.preventDefault();
+        activateTab(tabButtons[nextIndex].dataset.tab, true);
+      });
+    }
+
+    document.querySelector("[data-tab-link='home']").addEventListener("click", event => {
+      event.preventDefault();
+      activateTab("home");
+    });
+
+    const gameList = document.getElementById("game-list");
+    const gameSearch = document.getElementById("game-search");
+    const gameCount = document.getElementById("game-count");
+    const catalogNote = document.getElementById("catalog-note");
+    const emptyGames = document.getElementById("empty-games");
+    let gameCatalog = [];
+
+    function renderGames() {
+      const query = gameSearch.value.trim().toLocaleLowerCase();
+      const matches = gameCatalog.filter(game => game.name.toLocaleLowerCase().includes(query));
+      const tiles = matches.map(game => {
+        const link = document.createElement("a");
+        link.className = "game-tile";
+        link.href = `https://gn-math.dev/?id=${encodeURIComponent(game.id)}`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const number = document.createElement("span");
+        number.className = "game-number";
+        number.textContent = String(game.id);
+
+        const title = document.createElement("span");
+        title.className = "game-title";
+        title.textContent = game.name;
+        link.append(number, title);
+        return link;
+      });
+
+      gameList.replaceChildren(...tiles);
+      gameCount.textContent = query
+        ? `${matches.length} of ${gameCatalog.length} games`
+        : `${gameCatalog.length} games`;
+      emptyGames.hidden = matches.length > 0;
+    }
+
+    gameSearch.addEventListener("input", renderGames);
+
+    fetch("./gn-math-games.json")
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Catalog request failed (${response.status})`);
+        }
+        return response.json();
+      })
+      .then(catalog => {
+        if (!Array.isArray(catalog.games)) {
+          throw new Error("Catalog data has an unexpected format");
+        }
+        gameCatalog = catalog.games.filter(game =>
+          Number.isInteger(game.id) && game.id >= 0 && typeof game.name === "string"
+        );
+        renderGames();
+        catalogNote.textContent = `Showing all ${gameCatalog.length} games from the GN-Math page you shared.`;
+      })
+      .catch(error => {
+        catalogNote.textContent = `Could not load the GN-Math game list: ${error.message}`;
+        gameCount.textContent = "";
+      });
+
+    const authStatus = document.getElementById("auth-status");
+    const chatStatus = document.getElementById("chat-status");
+    const authView = document.getElementById("auth-view");
+    const chatRoom = document.getElementById("chat-room");
+    const signupForm = document.getElementById("signup-form");
+    const loginForm = document.getElementById("login-form");
+    const messageList = document.getElementById("message-list");
+    const messageForm = document.getElementById("message-form");
+    let activeSession = null;
+    let messageChannel = null;
+
+    function setFormBusy(form, busy) {
+      for (const button of form.querySelectorAll("button[type='submit']")) {
+        button.disabled = busy;
+      }
+    }
+
+    function setAuthMode(mode) {
+      const signupSelected = mode === "signup";
+      signupForm.hidden = !signupSelected;
+      loginForm.hidden = signupSelected;
+
+      for (const button of document.querySelectorAll(".auth-mode")) {
+        button.setAttribute("aria-pressed", String(button.dataset.authMode === mode));
+      }
+
+      authStatus.textContent = "";
+    }
+
+    for (const button of document.querySelectorAll(".auth-mode")) {
+      button.addEventListener("click", () => setAuthMode(button.dataset.authMode));
+    }
+
+    const supabaseUrl = "https://ahopzsghylbwmaizgcxb.supabase.co";
+    const supabasePublishableKey = "sb_publishable_5o_L2Rc6tTE_-QsUd-l-2g_ogcrlH6l";
+    const supabaseClient = window.supabase?.createClient(supabaseUrl, supabasePublishableKey);
+
+    function renderMessage(message) {
+      const item = document.createElement("li");
+      item.className = "message-item";
+
+      const avatar = document.createElement("span");
+      avatar.className = "message-avatar";
+      const username = message.profiles?.username || "User";
+      avatar.textContent = username.charAt(0).toUpperCase();
+
+      const content = document.createElement("div");
+      const meta = document.createElement("div");
+      meta.className = "message-meta";
+
+      const name = document.createElement("strong");
+      name.textContent = username;
+      const time = document.createElement("time");
+      const createdAt = new Date(message.created_at);
+      time.dateTime = createdAt.toISOString();
+      time.textContent = createdAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      meta.append(name, time);
+
+      const body = document.createElement("p");
+      body.className = "message-body";
+      body.textContent = message.content;
+      content.append(meta, body);
+      item.append(avatar, content);
+      return item;
+    }
+
+    async function loadMessages() {
+      const { data, error } = await supabaseClient
+        .from("messages")
+        .select("id, content, created_at, profiles(username)")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (error) {
+        throw error;
+      }
+
+      messageList.replaceChildren(...data.reverse().map(renderMessage));
+      messageList.scrollTop = messageList.scrollHeight;
+      chatStatus.textContent = "";
+    }
+
+    async function clearMessageChannel() {
+      if (messageChannel && supabaseClient) {
+        await supabaseClient.removeChannel(messageChannel);
+        messageChannel = null;
+      }
+    }
+
+    async function showSession(session) {
+      activeSession = session;
+      authView.hidden = Boolean(session);
+      chatRoom.hidden = !session;
+
+      if (!session) {
+        messageList.replaceChildren();
+        chatStatus.textContent = "";
+        await clearMessageChannel();
+        return;
+      }
+
+      const username = session.user.user_metadata?.username || "Member";
+      document.getElementById("signed-in-as").textContent = `Signed in as ${username}`;
+      await loadMessages();
+
+      if (!messageChannel) {
+        messageChannel = supabaseClient
+          .channel("chat-messages")
+          .on("postgres_changes", {
+            event: "INSERT",
+            schema: "public",
+            table: "messages"
+          }, () => {
+            loadMessages().catch(error => {
+              chatStatus.textContent = `Could not refresh messages: ${error.message}`;
+            });
+          })
+          .subscribe(status => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              chatStatus.textContent = "Live updates are unavailable. Check your Supabase setup.";
+            }
+          });
+      }
+    }
+
+    if (!supabaseClient) {
+      authStatus.textContent = "Chat could not connect to Supabase. Check that the Supabase client loaded.";
+      signupForm.querySelector("button[type='submit']").disabled = true;
+      loginForm.querySelector("button[type='submit']").disabled = true;
+    } else {
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        window.setTimeout(() => {
+          showSession(session).catch(error => {
+            chatStatus.textContent = `Could not open chat: ${error.message}`;
+          });
+        }, 0);
+      });
+
+      supabaseClient.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          throw error;
+        }
+        return showSession(data.session);
+      }).catch(error => {
+        authStatus.textContent = `Could not check your account: ${error.message}`;
+      });
+    }
+
+    signupForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!supabaseClient) {
+        return;
+      }
+
+      const formData = new FormData(signupForm);
+      const username = String(formData.get("username")).trim();
+      const email = String(formData.get("email")).trim();
+      const password = String(formData.get("password"));
+      setFormBusy(signupForm, true);
+      authStatus.textContent = "Creating your account…";
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { username },
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
+        });
+
+        if (error) {
+          throw error;
+        }
+
+        if (data.session) {
+          authStatus.textContent = "";
+        } else {
+          authStatus.textContent = "Account created. Check your email for a confirmation link, then log in.";
+          signupForm.reset();
+        }
+      } catch (error) {
+        authStatus.textContent = `Could not create account: ${error.message}`;
+      } finally {
+        setFormBusy(signupForm, false);
+      }
+    });
+
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!supabaseClient) {
+        return;
+      }
+
+      const formData = new FormData(loginForm);
+      setFormBusy(loginForm, true);
+      authStatus.textContent = "Signing in…";
+
+      try {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email: String(formData.get("email")).trim(),
+          password: String(formData.get("password"))
+        });
+
+        if (error) {
+          throw error;
+        }
+        authStatus.textContent = "";
+      } catch (error) {
+        authStatus.textContent = `Could not log in: ${error.message}`;
+      } finally {
+        setFormBusy(loginForm, false);
+      }
+    });
+
+    document.getElementById("signout-button").addEventListener("click", async () => {
+      if (!supabaseClient) {
+        return;
+      }
+
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) {
+          throw error;
+        }
+      } catch (error) {
+        chatStatus.textContent = `Could not sign out: ${error.message}`;
+      }
+    });
+
+    messageForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!supabaseClient || !activeSession) {
+        chatStatus.textContent = "Sign in before sending a message.";
+        return;
+      }
+
+      const messageInput = document.getElementById("message-input");
+      const content = messageInput.value.trim();
+      if (!content) {
+        return;
+      }
+
+      setFormBusy(messageForm, true);
+      chatStatus.textContent = "Sending…";
+
+      try {
+        const { error } = await supabaseClient.from("messages").insert({
+          user_id: activeSession.user.id,
+          content
+        });
+        if (error) {
+          throw error;
+        }
+        messageInput.value = "";
+        chatStatus.textContent = "";
+      } catch (error) {
+        chatStatus.textContent = `Could not send message: ${error.message}`;
+      } finally {
+        setFormBusy(messageForm, false);
+      }
+    });
+  </script>
+</body>
+</html>
