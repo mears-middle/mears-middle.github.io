@@ -430,6 +430,16 @@
       gap: 0.75rem;
     }
 
+    .proxy-results {
+      width: 100%;
+      height: min(70vh, 760px);
+      min-height: 480px;
+      margin-top: 1.5rem;
+      border: 1px solid rgba(226, 218, 255, 0.15);
+      border-radius: 1rem;
+      background: rgba(12, 9, 36, 0.68);
+    }
+
     .game-count {
       flex: 0 0 auto;
       color: rgba(235, 232, 255, 0.52);
@@ -905,6 +915,10 @@
         grid-template-columns: 1fr;
       }
 
+      .proxy-results {
+        min-height: 60vh;
+      }
+
       .game-count {
         text-align: right;
       }
@@ -1080,12 +1094,18 @@
           <h2 class="section-heading">Proxy</h2>
           <p class="section-intro">Search directly with DuckDuckGo.</p>
         </header>
-        <form class="proxy-search-form" action="https://duckduckgo.com/" method="get" target="_blank" rel="noopener noreferrer">
+        <form class="proxy-search-form" action="https://duckduckgo.com/" method="get" target="duckduckgo-results">
           <label class="field-label" for="proxy-search">Search DuckDuckGo
             <input class="game-search" id="proxy-search" name="q" type="search" placeholder="What are you looking for?" autocomplete="off" required>
           </label>
-          <button class="primary-button" type="submit">Search ↗</button>
+          <button class="primary-button" type="submit">Search</button>
         </form>
+        <iframe
+          class="proxy-results"
+          name="duckduckgo-results"
+          title="DuckDuckGo search results"
+          src="https://duckduckgo.com/search.html"
+          referrerpolicy="no-referrer"></iframe>
       </section>
 
       <footer class="footer">Six destinations. One small universe.</footer>
