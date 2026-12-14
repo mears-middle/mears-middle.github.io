@@ -489,6 +489,50 @@
       color: #c7b8ff;
     }
 
+    .game-player {
+      margin-top: 1.5rem;
+    }
+
+    .player-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .player-toolbar h3 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .back-to-games {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid rgba(226, 218, 255, 0.14);
+      border-radius: 0.7rem;
+      color: #eee8ff;
+      font: inherit;
+      font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.055);
+      cursor: pointer;
+    }
+
+    .game-frame {
+      width: 100%;
+      height: min(76vh, 780px);
+      min-height: 480px;
+      display: block;
+      border: 1px solid rgba(226, 218, 255, 0.15);
+      border-radius: 1rem;
+      background: #080714;
+    }
+
+    @media (max-width: 460px) {
+      .game-frame {
+        min-height: 60vh;
+      }
+    }
+
     .chat-shell {
       max-width: 760px;
       overflow: hidden;
@@ -906,20 +950,37 @@
         <header>
           <p class="eyebrow">Choose your next adventure</p>
           <h2 class="section-heading">Games</h2>
-          <p class="section-intro">Search the GN-Math collection and open a game in its original portal.</p>
+          <p class="section-intro">Search the collection and play games right here.</p>
         </header>
-        <p class="catalog-note" id="catalog-note" role="status">The GN-Math catalog is loading.</p>
-        <div class="game-tools">
-          <label class="field-label" for="game-search">Find a game
-            <input class="game-search" id="game-search" type="search" placeholder="Search game titles…" autocomplete="off">
-          </label>
-          <span class="game-count" id="game-count" aria-live="polite"></span>
+        <div id="game-browser">
+          <p class="catalog-note" id="catalog-note" role="status">The game catalog is loading.</p>
+          <div class="game-tools">
+            <label class="field-label" for="game-search">Find a game
+              <input class="game-search" id="game-search" type="search" placeholder="Search game titles…" autocomplete="off">
+            </label>
+            <span class="game-count" id="game-count" aria-live="polite"></span>
+          </div>
+          <div class="game-grid" id="game-list" aria-live="polite"></div>
+          <p class="catalog-note" id="empty-games" hidden>No games match that search.</p>
+          <p class="section-intro portal-links">
+            <a href="https://gn-math.dev/" target="_blank" rel="noopener noreferrer">Visit GN-Math ↗</a>
+          </p>
         </div>
-        <div class="game-grid" id="game-list" aria-live="polite"></div>
-        <p class="catalog-note" id="empty-games" hidden>No games match that search.</p>
-        <p class="section-intro portal-links">
-          <a href="https://gn-math.dev/" target="_blank" rel="noopener noreferrer">Open GN-Math ↗</a>
-        </p>
+        <section class="game-player" id="game-player" aria-label="Game player" hidden>
+          <div class="player-toolbar">
+            <button class="back-to-games" id="back-to-games" type="button">← All games</button>
+            <h3 id="playing-title">Game</h3>
+          </div>
+          <p class="catalog-note" id="player-status" role="status">Loading game…</p>
+          <iframe
+            class="game-frame"
+            id="game-frame"
+            title="Game"
+            sandbox="allow-scripts allow-forms allow-pointer-lock allow-downloads allow-modals"
+            allow="fullscreen; gamepad"
+            allowfullscreen
+            hidden></iframe>
+        </section>
       </section>
 
       <section class="tab-panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
@@ -1098,6 +1159,11 @@
     const gameCount = document.getElementById("game-count");
     const catalogNote = document.getElementById("catalog-note");
     const emptyGames = document.getElementById("empty-games");
+    const gameBrowser = document.getElementById("game-browser");
+    const gamePlayer = document.getElementById("game-player");
+    const gameFrame = document.getElementById("game-frame");
+    const playerStatus = document.getElementById("player-status");
+    const playingTitle = document.getElementById("playing-title");
     let gameCatalog = [];
 
     function renderGames() {
@@ -1108,9 +1174,7 @@
       const tiles = matches.map(game => {
         const link = document.createElement("a");
         link.className = "game-tile";
-        link.href = `https://gn-math.dev/?id=${encodeURIComponent(game.id)}`;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        link.href = `?game=${encodeURIComponent(game.id)}`;
 
         if (game.cover) {
           const cover = document.createElement("img");
@@ -1154,6 +1218,81 @@
 
     gameSearch.addEventListener("input", renderGames);
 
+    async function openGame(game) {
+      activateTab("games");
+      gameBrowser.hidden = true;
+      gamePlayer.hidden = false;
+      playerStatus.hidden = false;
+      gameFrame.hidden = true;
+      playerStatus.textContent = `Loading ${game.name}…`;
+      playingTitle.textContent = game.name;
+      gameFrame.title = game.name;
+
+      const sourceUrls = [
+        game.url,
+        game.url.replace(
+          "https://cdn.jsdelivr.net/gh/freebuisness/html@main/",
+          "https://raw.githubusercontent.com/freebuisness/html/main/"
+        )
+      ];
+      let html = "";
+      let lastError;
+
+      for (const url of sourceUrls) {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`Game request failed (${response.status})`);
+          }
+          html = await response.text();
+          break;
+        } catch (error) {
+          lastError = error;
+        }
+      }
+
+      if (!html) {
+        playerStatus.textContent = `Could not load ${game.name}: ${lastError?.message || "game file is unavailable"}`;
+        return;
+      }
+
+      let baseUrl = new URL(".", game.url).href;
+      const declaredBase = html.match(/<base\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s">]+))[^>]*>/i);
+      if (declaredBase) {
+        const basePath = declaredBase[1] || declaredBase[2] || declaredBase[3];
+        try {
+          baseUrl = new URL(basePath, baseUrl).href;
+        } catch {
+          playerStatus.textContent = `Could not resolve the asset path for ${game.name}.`;
+          return;
+        }
+      }
+
+      const baseTag = `<base href="${baseUrl}">`;
+      if (/<base\b[^>]*>/i.test(html)) {
+        html = html.replace(/<base\b[^>]*>/i, baseTag);
+      } else if (/<head\b[^>]*>/i.test(html)) {
+        html = html.replace(/<head\b[^>]*>/i, match => `${match}${baseTag}`);
+      } else {
+        html = `${baseTag}${html}`;
+      }
+
+      gameFrame.onload = () => {
+        playerStatus.hidden = true;
+        gameFrame.hidden = false;
+      };
+      gameFrame.srcdoc = html;
+    }
+
+    document.getElementById("back-to-games").addEventListener("click", () => {
+      gameFrame.srcdoc = "";
+      gamePlayer.hidden = true;
+      gameBrowser.hidden = false;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("game");
+      history.replaceState(null, "", url);
+    });
+
     async function fetchGameCatalog() {
       const catalogUrls = [
         new URL("./gn-math-games.json", document.baseURI).href,
@@ -1182,10 +1321,16 @@
           throw new Error("Catalog data has an unexpected format");
         }
         gameCatalog = catalog.games.filter(game =>
-          Number.isInteger(game.id) && game.id >= 0 && typeof game.name === "string"
+          Number.isInteger(game.id) && game.id >= 0 && typeof game.name === "string" &&
+          typeof game.url === "string" && game.url.startsWith("https://cdn.jsdelivr.net/gh/freebuisness/html@main/")
         );
         renderGames();
         catalogNote.textContent = `Showing all ${gameCatalog.length} games from the GN-Math page you shared.`;
+        const gameId = new URLSearchParams(window.location.search).get("game");
+        const requestedGame = gameCatalog.find(game => String(game.id) === gameId);
+        if (requestedGame) {
+          openGame(requestedGame);
+        }
       })
       .catch(error => {
         catalogNote.textContent = `Could not load the GN-Math game list: ${error.message}`;
