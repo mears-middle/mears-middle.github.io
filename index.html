@@ -423,23 +423,6 @@
       box-shadow: 0 0 0 3px rgba(153, 83, 255, 0.14);
     }
 
-    .proxy-search-form {
-      width: min(640px, 100%);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.75rem;
-    }
-
-    .proxy-results {
-      width: 100%;
-      height: min(70vh, 760px);
-      min-height: 480px;
-      margin-top: 1.5rem;
-      border: 1px solid rgba(226, 218, 255, 0.15);
-      border-radius: 1rem;
-      background: rgba(12, 9, 36, 0.68);
-    }
-
     .game-count {
       flex: 0 0 auto;
       color: rgba(235, 232, 255, 0.52);
@@ -911,14 +894,6 @@
         flex-direction: column;
       }
 
-      .proxy-search-form {
-        grid-template-columns: 1fr;
-      }
-
-      .proxy-results {
-        min-height: 60vh;
-      }
-
       .game-count {
         text-align: right;
       }
@@ -945,9 +920,6 @@
         </button>
         <button class="side-tab" id="tab-chat" type="button" role="tab" aria-selected="false" aria-controls="panel-chat" data-tab="chat" tabindex="-1">
           <span class="tab-icon" aria-hidden="true">☏</span>Chat
-        </button>
-        <button class="side-tab" id="tab-proxy" type="button" role="tab" aria-selected="false" aria-controls="panel-proxy" data-tab="proxy" tabindex="-1">
-          <span class="tab-icon" aria-hidden="true">⌕</span>Proxy
         </button>
       </nav>
       <div class="sidebar-footer"><span class="status-dot" aria-hidden="true"></span>Across the stars</div>
@@ -1086,26 +1058,6 @@
             <p class="form-status chat-status" id="chat-status" role="status" aria-live="polite"></p>
           </section>
         </div>
-      </section>
-
-      <section class="tab-panel" id="panel-proxy" role="tabpanel" aria-labelledby="tab-proxy" hidden>
-        <header>
-          <p class="eyebrow">Search the web</p>
-          <h2 class="section-heading">Proxy</h2>
-          <p class="section-intro">Search directly with DuckDuckGo.</p>
-        </header>
-        <form class="proxy-search-form" action="https://duckduckgo.com/" method="get" target="duckduckgo-results">
-          <label class="field-label" for="proxy-search">Search DuckDuckGo
-            <input class="game-search" id="proxy-search" name="q" type="search" placeholder="What are you looking for?" autocomplete="off" required>
-          </label>
-          <button class="primary-button" type="submit">Search</button>
-        </form>
-        <iframe
-          class="proxy-results"
-          name="duckduckgo-results"
-          title="DuckDuckGo search results"
-          src="https://duckduckgo.com/search.html"
-          referrerpolicy="no-referrer"></iframe>
       </section>
 
       <footer class="footer">Six destinations. One small universe.</footer>
