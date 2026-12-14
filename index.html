@@ -1125,13 +1125,29 @@
 
     gameSearch.addEventListener("input", renderGames);
 
-    fetch("./gn-math-games.json")
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`Catalog request failed (${response.status})`);
+    async function fetchGameCatalog() {
+      const catalogUrls = [
+        new URL("./gn-math-games.json", document.baseURI).href,
+        "https://raw.githubusercontent.com/mears-middle/mears-middle.github.io/main/gn-math-games.json"
+      ];
+      let lastError;
+
+      for (const url of catalogUrls) {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`Catalog request failed (${response.status})`);
+          }
+          return await response.json();
+        } catch (error) {
+          lastError = error;
         }
-        return response.json();
-      })
+      }
+
+      throw lastError || new Error("No game catalog source is available");
+    }
+
+    fetchGameCatalog()
       .then(catalog => {
         if (!Array.isArray(catalog.games)) {
           throw new Error("Catalog data has an unexpected format");
