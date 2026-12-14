@@ -13,4 +13,4 @@ The site uses the project's public publishable key in `index.html`; never put a 
 
 ## Games catalog
 
-`gn-math-games.json` contains the GN-Math titles, IDs, and cover art URLs from the catalog referenced by the supplied GN-Math page. The Games tab links each title back to its corresponding GN-Math entry.
+`gn-math-games.json` contains the alphabetized GN-Math titles, IDs, and cover art URLs from the catalog referenced by the supplied GN-Math page. The Games tab links each title back to its corresponding GN-Math entry and loads covers from GitHub with a jsDelivr fallback.

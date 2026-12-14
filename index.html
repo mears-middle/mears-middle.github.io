@@ -1102,7 +1102,9 @@
 
     function renderGames() {
       const query = gameSearch.value.trim().toLocaleLowerCase();
-      const matches = gameCatalog.filter(game => game.name.toLocaleLowerCase().includes(query));
+      const matches = gameCatalog
+        .filter(game => game.name.toLocaleLowerCase().includes(query))
+        .sort((first, second) => first.name.localeCompare(second.name, undefined, { sensitivity: "base" }));
       const tiles = matches.map(game => {
         const link = document.createElement("a");
         link.className = "game-tile";
@@ -1117,7 +1119,18 @@
           cover.alt = "";
           cover.loading = "lazy";
           cover.decoding = "async";
-          cover.addEventListener("error", () => cover.remove(), { once: true });
+          cover.addEventListener("error", () => {
+            if (cover.dataset.cdnFallback) {
+              cover.remove();
+              return;
+            }
+
+            cover.dataset.cdnFallback = "true";
+            cover.src = game.cover.replace(
+              "https://raw.githubusercontent.com/freebuisness/covers/main/",
+              "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/"
+            );
+          });
           link.append(cover);
         }
 
