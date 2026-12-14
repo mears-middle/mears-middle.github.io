@@ -502,11 +502,14 @@
     }
 
     .player-toolbar h3 {
+      flex: 1;
       margin: 0;
       font-size: 1.2rem;
+      text-align: center;
     }
 
-    .back-to-games {
+    .back-to-games,
+    .open-blank-game {
       padding: 0.65rem 0.85rem;
       border: 1px solid rgba(226, 218, 255, 0.14);
       border-radius: 0.7rem;
@@ -515,6 +518,12 @@
       font-size: 0.82rem;
       background: rgba(255, 255, 255, 0.055);
       cursor: pointer;
+    }
+
+    .back-to-games:hover,
+    .open-blank-game:hover {
+      border-color: rgba(195, 154, 255, 0.42);
+      background: rgba(153, 83, 255, 0.1);
     }
 
     .game-frame {
@@ -530,6 +539,15 @@
     @media (max-width: 460px) {
       .game-frame {
         min-height: 60vh;
+      }
+
+      .player-toolbar {
+        flex-wrap: wrap;
+      }
+
+      .player-toolbar h3 {
+        order: -1;
+        flex-basis: 100%;
       }
     }
 
@@ -970,6 +988,7 @@
           <div class="player-toolbar">
             <button class="back-to-games" id="back-to-games" type="button">← All games</button>
             <h3 id="playing-title">Game</h3>
+            <button class="open-blank-game" id="open-blank-game" type="button">Open in about:blank ↗</button>
           </div>
           <p class="catalog-note" id="player-status" role="status">Loading game…</p>
           <iframe
@@ -1165,6 +1184,7 @@
     const playerStatus = document.getElementById("player-status");
     const playingTitle = document.getElementById("playing-title");
     let gameCatalog = [];
+    let currentGame = null;
 
     function renderGames() {
       const query = gameSearch.value.trim().toLocaleLowerCase();
@@ -1218,16 +1238,7 @@
 
     gameSearch.addEventListener("input", renderGames);
 
-    async function openGame(game) {
-      activateTab("games");
-      gameBrowser.hidden = true;
-      gamePlayer.hidden = false;
-      playerStatus.hidden = false;
-      gameFrame.hidden = true;
-      playerStatus.textContent = `Loading ${game.name}…`;
-      playingTitle.textContent = game.name;
-      gameFrame.title = game.name;
-
+    async function fetchGameDocument(game) {
       const sourceUrls = [
         game.url,
         game.url.replace(
@@ -1252,8 +1263,7 @@
       }
 
       if (!html) {
-        playerStatus.textContent = `Could not load ${game.name}: ${lastError?.message || "game file is unavailable"}`;
-        return;
+        throw lastError || new Error("Game file is unavailable");
       }
 
       let baseUrl = new URL(".", game.url).href;
@@ -1263,31 +1273,90 @@
         try {
           baseUrl = new URL(basePath, baseUrl).href;
         } catch {
-          playerStatus.textContent = `Could not resolve the asset path for ${game.name}.`;
-          return;
+          throw new Error("The game specifies an invalid asset path");
         }
       }
 
       const baseTag = `<base href="${baseUrl}">`;
       if (/<base\b[^>]*>/i.test(html)) {
-        html = html.replace(/<base\b[^>]*>/i, baseTag);
-      } else if (/<head\b[^>]*>/i.test(html)) {
-        html = html.replace(/<head\b[^>]*>/i, match => `${match}${baseTag}`);
-      } else {
-        html = `${baseTag}${html}`;
+        return html.replace(/<base\b[^>]*>/i, baseTag);
+      }
+      if (/<head\b[^>]*>/i.test(html)) {
+        return html.replace(/<head\b[^>]*>/i, match => `${match}${baseTag}`);
+      }
+      return `${baseTag}${html}`;
+    }
+
+    async function openGame(game) {
+      activateTab("games");
+      currentGame = game;
+      gameBrowser.hidden = true;
+      gamePlayer.hidden = false;
+      playerStatus.hidden = false;
+      gameFrame.hidden = true;
+      playerStatus.textContent = `Loading ${game.name}…`;
+      playingTitle.textContent = game.name;
+      gameFrame.title = game.name;
+
+      try {
+        const html = await fetchGameDocument(game);
+        gameFrame.onload = () => {
+          playerStatus.hidden = true;
+          gameFrame.hidden = false;
+        };
+        gameFrame.srcdoc = html;
+      } catch (error) {
+        playerStatus.textContent = `Could not load ${game.name}: ${error.message}`;
+      }
+    }
+
+    document.getElementById("open-blank-game").addEventListener("click", async () => {
+      if (!currentGame) {
+        return;
       }
 
-      gameFrame.onload = () => {
-        playerStatus.hidden = true;
-        gameFrame.hidden = false;
-      };
-      gameFrame.srcdoc = html;
-    }
+      const game = currentGame;
+      const popup = window.open("about:blank", "_blank");
+      if (!popup) {
+        playerStatus.textContent = "Your browser blocked the new tab. Allow pop-ups for this site and try again.";
+        playerStatus.hidden = false;
+        return;
+      }
+
+      popup.opener = null;
+      popup.document.title = game.name;
+      popup.document.body.style.cssText = "margin:0;background:#080714;color:#eee8ff;font:16px system-ui,sans-serif";
+
+      const status = popup.document.createElement("p");
+      status.textContent = `Loading ${game.name}…`;
+      status.style.cssText = "position:fixed;inset:1rem auto auto 1rem;z-index:1";
+      popup.document.body.append(status);
+
+      try {
+        const html = await fetchGameDocument(game);
+        if (popup.closed) {
+          return;
+        }
+
+        const frame = popup.document.createElement("iframe");
+        frame.title = game.name;
+        frame.setAttribute("sandbox", "allow-scripts allow-forms allow-pointer-lock allow-downloads allow-modals");
+        frame.setAttribute("allow", "fullscreen; gamepad");
+        frame.allowFullscreen = true;
+        frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:#080714";
+        frame.srcdoc = html;
+        popup.document.body.append(frame);
+        status.remove();
+      } catch (error) {
+        status.textContent = `Could not load ${game.name}: ${error.message}`;
+      }
+    });
 
     document.getElementById("back-to-games").addEventListener("click", () => {
       gameFrame.srcdoc = "";
       gamePlayer.hidden = true;
       gameBrowser.hidden = false;
+      currentGame = null;
       const url = new URL(window.location.href);
       url.searchParams.delete("game");
       history.replaceState(null, "", url);
