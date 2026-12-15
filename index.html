@@ -973,7 +973,6 @@
           <p class="section-intro">Search the collection and play games right here.</p>
         </header>
         <div id="game-browser">
-          <p class="catalog-note" id="catalog-note" role="status">The game catalog is loading.</p>
           <div class="game-tools">
             <label class="field-label" for="game-search">Find a game
               <input class="game-search" id="game-search" type="search" placeholder="Search game titles…" autocomplete="off">
@@ -1179,7 +1178,6 @@
     const gameList = document.getElementById("game-list");
     const gameSearch = document.getElementById("game-search");
     const gameCount = document.getElementById("game-count");
-    const catalogNote = document.getElementById("catalog-note");
     const emptyGames = document.getElementById("empty-games");
     const gameBrowser = document.getElementById("game-browser");
     const gamePlayer = document.getElementById("game-player");
@@ -1418,7 +1416,6 @@
           typeof game.url === "string" && game.url.startsWith("https://cdn.jsdelivr.net/gh/freebuisness/html@main/")
         );
         renderGames();
-        catalogNote.textContent = `Showing all ${gameCatalog.length} games from the GN-Math page you shared.`;
         const gameId = new URLSearchParams(window.location.search).get("game");
         const requestedGame = gameCatalog.find(game => String(game.id) === gameId);
         if (requestedGame) {
@@ -1426,7 +1423,6 @@
         }
       })
       .catch(error => {
-        catalogNote.textContent = `Could not load the GN-Math game list: ${error.message}`;
         gameCount.textContent = "";
       });
 
